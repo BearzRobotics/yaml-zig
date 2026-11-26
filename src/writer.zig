@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.0-or-later
 //! Serializes a `Document` back to YAML.
 //!
 //! The output is block style with the document's indentation step (learned

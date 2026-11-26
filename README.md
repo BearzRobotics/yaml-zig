@@ -63,3 +63,12 @@ Adds what 0.2.0 refused as `error.Unsupported`: several documents, directives, t
 ## Changes in 0.2.0
 
 A bug-fix release. Input that is not valid YAML and had been accepted, such as `a: b: c` or `[,]`, became an error; values that had been read wrongly (blank lines in `|` blocks, `rock 'n roll # note`) were fixed; and `string`, `set`, `setComments` and the write functions gained error cases.
+
+## License
+
+Copyright (c) 2026 Dakota James Owen Keeler.
+
+yaml-zig is free software under the GNU Library General Public License, version 2
+or (at your option) any later version (`LGPL-2.0-or-later`). It comes with no
+warranty. See `LICENSE`. Releases made before this change were published
+under the MIT License.

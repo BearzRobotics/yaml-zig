@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.0-or-later
 //! Runs the official YAML test suite, https://github.com/yaml/yaml-test-suite,
 //! which is not vendored:
 //!

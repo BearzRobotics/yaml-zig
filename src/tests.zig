@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.0-or-later
 const std = @import("std");
 const yaml = @import("root.zig");
 const testing = std.testing;

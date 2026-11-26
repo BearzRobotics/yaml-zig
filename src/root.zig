@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.0-or-later
 //! yaml-zig: a YAML reader and writer that keeps comments.
 //!
 //! ```zig
