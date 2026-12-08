@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.0-or-later
+// SPDX-License-Identifier: LGPL-2.1-or-later WITH Simple-Library-Usage-exception
 //! The YAML data model: scalars, sequences, mappings and aliases, with the
 //! comments attached to each item, and the rules the reader and writer share
 //! (core schema types, tags, directives, equality of keys).

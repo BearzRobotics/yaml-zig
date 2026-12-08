@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the code as it is in 0.3.1: how the parts fit, how data moves,
+This describes the code as it is in 0.4.0: how the parts fit, how data moves,
 and what must stay true when changing them. The requirements are in
 `ai/SPEC.md`, the reasons for two large choices in `docs/decisions/`, and the
 public interface in `docs/manpages/`.

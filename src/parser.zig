@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.0-or-later
+// SPDX-License-Identifier: LGPL-2.1-or-later WITH Simple-Library-Usage-exception
 //! YAML reader: YAML 1.2.2, https://yaml.org/spec/1.2.2/, with comments kept.
 //! The specification's production names (`c-forbidden`,
 //! `s-flow-line-prefix`) appear in comments here; ai/SPEC.md lists the known

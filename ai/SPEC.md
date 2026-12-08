@@ -1,6 +1,6 @@
 # yaml-zig — Specification
 
-**Status:** 0.3.1, implemented and tested; see "Known deviations and limits".
+**Status:** 0.4.0, implemented and tested; see "Known deviations and limits".
 
 ## Purpose
 
