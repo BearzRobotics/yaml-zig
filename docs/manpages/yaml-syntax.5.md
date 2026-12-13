@@ -211,4 +211,4 @@ such as an empty key in a flow mapping (`{: v}`).
 
 # VERSION
 
-This page describes yaml-zig 0.4.0.
+This page describes yaml-zig 0.5.0.

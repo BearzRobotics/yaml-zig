@@ -109,6 +109,35 @@ pub fn resolve(t: []const u8) Kind {
     return .string;
 }
 
+/// Whether a YAML 1.1 reader (PyYAML, Ruby, Go's yaml.v2) turns the plain text into something other than a
+/// string: `y`, `n`, `yes`, `no`, `on`, `off` in any case, the value and merge keys `=` and `<<`, integers
+/// with underscores (`1_000`), sexagesimal numbers (`12:30`) and dates (`2024-01-01`). This library reads
+/// YAML 1.2, where these are strings; it quotes the ones it builds so both kinds of reader agree.
+pub fn yaml11Hazard(s: []const u8) bool {
+    if (s.len == 0) return false;
+    if (eqAnyFold(s, &.{ "y", "n", "yes", "no", "on", "off", "=", "<<" })) return true;
+    var digits: usize = 0;
+    var under = false;
+    var colons: usize = 0;
+    var other = false;
+    const start: usize = if (s[0] == '-' or s[0] == '+') 1 else 0;
+    for (s[start..]) |c| {
+        if (std.ascii.isDigit(c)) digits += 1 else if (c == '_') under = true else if (c == ':') colons += 1 else if (c != '.') other = true;
+    }
+    if (digits == 0 or start == s.len or !std.ascii.isDigit(s[start])) return false;
+    if (!other and (under or colons > 0)) return true;
+    if (s.len >= 10 and s[4] == '-' and s[7] == '-') {
+        for ([_]usize{ 0, 1, 2, 3, 5, 6, 8, 9 }) |i| if (!std.ascii.isDigit(s[i])) return false;
+        return true;
+    }
+    return false;
+}
+
+fn eqAnyFold(t: []const u8, set: []const []const u8) bool {
+    for (set) |w| if (std.ascii.eqlIgnoreCase(t, w)) return true;
+    return false;
+}
+
 fn eqAny(t: []const u8, set: []const []const u8) bool {
     for (set) |s| if (std.mem.eql(u8, t, s)) return true;
     return false;
@@ -821,7 +850,7 @@ pub const Map = struct {
     pub fn put(self: *Map, arena: Allocator, key: []const u8, v: Value) Allocator.Error!void {
         if (self.find(key)) |i| {
             replaceNode(&self.entries.values()[i].value, v);
-        } else try self.putValue(arena, .{ .scalar = .{ .text = key } }, v);
+        } else try self.putValue(arena, .{ .scalar = .{ .text = key, .style = if (yaml11Hazard(key)) .double else .plain } }, v);
     }
 
     /// `put` for a key of any kind.

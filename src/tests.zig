@@ -766,6 +766,29 @@ test "keys added through the API read as strings" {
     try testing.expectEqual(@as(usize, 10), back.root.map.count());
 }
 
+test "strings and keys that a YAML 1.1 reader misreads are quoted" {
+    var doc = try yaml.Document.init(testing.allocator);
+    defer doc.deinit();
+    for ([_][]const u8{ "yes", "No", "ON", "y", "=", "<<", "1_000", "12:30", "1:20:30", "2024-01-01", "2024-01-01 12:00:00" }) |k| {
+        try doc.set(&.{k}, try doc.string(k));
+    }
+    for ([_][]const u8{ "yesterday", "2024", "a_b", "1.5", "12-30", "ok" }) |k| try doc.set(&.{k}, try doc.string(k));
+    const out = try doc.toOwnedString(testing.allocator);
+    defer testing.allocator.free(out);
+    try testing.expect(std.mem.startsWith(u8, out, "\"yes\": \"yes\"\n\"No\": \"No\"\n\"ON\": \"ON\"\n\"y\": \"y\"\n\"=\": \"=\"\n\"<<\": \"<<\"\n\"1_000\": \"1_000\"\n\"12:30\": \"12:30\"\n"));
+    try testing.expect(std.mem.indexOf(u8, out, "\nyesterday: yesterday\n") != null);
+    try testing.expect(std.mem.indexOf(u8, out, "\na_b: a_b\n") != null);
+    var back = try parse(out);
+    defer back.deinit();
+    try testing.expectEqual(@as(usize, 17), back.root.map.count());
+    // text read from a file keeps its style
+    var kept = try parse("yes: on\n");
+    defer kept.deinit();
+    const o2 = try kept.toOwnedString(testing.allocator);
+    defer testing.allocator.free(o2);
+    try testing.expectEqualStrings("yes: on\n", o2);
+}
+
 test "a flow collection turns into a block one rather than lose anything" {
     var doc = try parse("cfg: {}\nl: [1, 2]\n");
     defer doc.deinit();
@@ -984,7 +1007,7 @@ test "remove, lookup and set on mappings and sequences" {
     try testing.expect(!doc.root.map.remove("a"));
     const out = try doc.toOwnedString(testing.allocator);
     defer testing.allocator.free(out);
-    try testing.expectEqualStrings("b: 2\nlist:\n  - y\n  - k: w # deep\n", out);
+    try testing.expectEqualStrings("b: 2\nlist:\n  - \"y\"\n  - k: w # deep\n", out);
     // A removed key leaves no comments or key style behind.
     try doc.set(&.{"a"}, try doc.integer(5));
     try doc.set(&.{"c"}, try doc.integer(6));

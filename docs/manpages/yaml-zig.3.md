@@ -19,7 +19,7 @@ const out = try doc.toOwnedString(gpa); // caller frees
 Build setup:
 
 ```sh
-zig fetch --save=yaml https://github.com/BearzRobotics/yaml-zig/releases/download/v0.4.0/yaml-0.4.0.tar.gz
+zig fetch --save=yaml https://github.com/BearzRobotics/yaml-zig/releases/download/v0.5.0/yaml-0.5.0.tar.gz
 ```
 
 ```zig
@@ -479,4 +479,4 @@ See `LICENSE`.
 
 # VERSION
 
-This page describes yaml-zig 0.4.0.
+This page describes yaml-zig 0.5.0.

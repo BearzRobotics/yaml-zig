@@ -132,7 +132,8 @@ pub const Document = struct {
     // ---- building values -----------------------------------------------------------
 
     /// A string scalar, quoted if it would otherwise read as something else
-    /// (`"true"`, `"12"`, `""`), as a literal block if it has several lines.
+    /// (`"true"`, `"12"`, `""`) or, to a YAML 1.1 reader, as something else (`yes`, `1_000`, `12:30`,
+    /// `2024-01-01`), as a literal block if it has several lines.
     pub fn string(self: *Document, s: []const u8) (Allocator.Error || error{InvalidUtf8})!Value {
         if (!std.unicode.utf8ValidateSlice(s)) return error.InvalidUtf8;
         const text = try self.dupe(s);
@@ -142,7 +143,7 @@ pub const Document = struct {
             } else true;
             if (ok) return .{ .scalar = .{ .text = text, .style = .literal, .kind = .string } };
         }
-        return .{ .scalar = .{ .text = text, .style = .plain, .kind = .string } };
+        return .{ .scalar = .{ .text = text, .style = if (@import("value.zig").yaml11Hazard(s)) .double else .plain, .kind = .string } };
     }
 
     pub fn integer(self: *Document, i: i64) Allocator.Error!Value {
